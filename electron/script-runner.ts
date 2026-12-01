@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseMirrorProgressLine } from './mirror-progress.js'
@@ -17,7 +18,17 @@ export function scriptsDirectory(): string {
 }
 
 export function scriptNodeEnv(): NodeJS.ProcessEnv {
-  return process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}
+  const env: NodeJS.ProcessEnv = {}
+  if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = '1'
+  // 打包版自带 Chromium（npm run install:browsers 装到 playwright-core/.local-browsers）；
+  // 设 PLAYWRIGHT_BROWSERS_PATH=0 让 Playwright 用包内浏览器，不再依赖用户的 Edge/Chrome。
+  const appRoot = dirname(dirname(dirname(fileURLToPath(import.meta.url))))
+  const bundledDirs = [
+    join(appRoot, 'node_modules', 'playwright-core', '.local-browsers'),
+    join(appRoot, 'node_modules', 'playwright', 'node_modules', 'playwright-core', '.local-browsers'),
+  ]
+  if (bundledDirs.some(existsSync)) env.PLAYWRIGHT_BROWSERS_PATH = '0'
+  return env
 }
 
 export function redact(value: string, secrets: string[]): string {

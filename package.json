@@ -15,7 +15,8 @@
     "app": "electron .",
     "test:layout": "node tests/layout-test.mjs",
     "test": "node --test tests/xts-plan.test.mjs",
-    "dist": "npm run build && electron-builder --win portable"
+    "dist": "npm run build && electron-builder --win portable",
+    "install:browsers": "node scripts/install_browsers.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
