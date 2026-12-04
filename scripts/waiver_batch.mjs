@@ -30,6 +30,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { detectTestCategory, submissionPathFor } from './waiver_logic.mjs'
+import { parseCases } from './waiver_cases.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SCRIPT = path.join(HERE, 'waiver_draft.mjs')
@@ -162,15 +163,11 @@ function splitSections(lines) {
   return sections
 }
 
-const TRAILING_NOTE_RE = /[（(][^（）()]*[)）]\s*$/
 const EVIDENCE_RE = /^-\s+(evidence\/[^\s：:]+)/
 const ZIP_SUFFIX = '-豁免材料.zip'
 const PDF_SUFFIX = '-豁免材料.pdf'
 /** 用例行正文（去掉列表符号与「失败用例：」标签后的纯 `模块#套件#用例`）。 */
-const CASE_BODY_RE = /^([A-Za-z0-9_]+)#([A-Za-z0-9_]+)#(.+?)\s*$/
 /** 用例行的两种前缀：列表符号 `- ` / `* `，以及中文标签「失败用例：」（HATS 与部分 ACTS 报告用）。 */
-const CASE_BULLET_RE = /^[-*]\s*/
-const CASE_LABEL_RE = /^(?:失败用例|用例)\s*[：:]\s*/
 /**
  * 模块级豁免声明：`模块级豁免：<模块名> 全部用例（…）`。
  * HATS（HDF 输入）这类「被测对象在本机型不存在」的模块，平台侧的豁免语义就是模块级
@@ -178,19 +175,6 @@ const CASE_LABEL_RE = /^(?:失败用例|用例)\s*[：:]\s*/
  */
 const MODULE_SCOPE_RE = /模块级豁免\s*[：:]\s*([A-Za-z0-9_]+)/
 
-function parseCases(lines) {
-  const cases = []
-  for (const line of lines) {
-    // 三种写法都要认：`- M#S#C`、`M#S#C`、`失败用例：M#S#C`。
-    const body = line.trim().replace(CASE_BULLET_RE, '').replace(CASE_LABEL_RE, '')
-    const match = CASE_BODY_RE.exec(body)
-    if (!match) continue
-    // 用例行允许「（报告耗时 x s）」尾注；提交给平台的 Testcase 只要裸用例名。
-    const testcase = match[3].replace(TRAILING_NOTE_RE, '').trim()
-    cases.push({ module: match[1], testsuite: match[2], testcase })
-  }
-  return cases
-}
 
 function referencedEvidence(lines) {
   const refs = []

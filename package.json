@@ -14,7 +14,7 @@
     "start": "npm run build && electron .",
     "app": "electron .",
     "test:layout": "node tests/layout-test.mjs",
-    "test": "node --test tests/xts-plan.test.mjs",
+    "test": "node --test tests/xts-plan.test.mjs tests/waiver-cases.test.mjs",
     "dist": "npm run build && electron-builder --win portable",
     "install:browsers": "node scripts/install_browsers.mjs"
   },
